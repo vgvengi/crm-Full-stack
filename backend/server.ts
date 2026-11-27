@@ -8,7 +8,7 @@ import dealsRouter from "./routes/deals-pipe-line.routes";
 import userSignUpRouter from "./routes/users.signup.routes";
 import userLoginRouter from "./routes/users.login.routes";
 import assistantRouter from "./routes/assistant.routes";
-
+import ticketStagesRouter from "./routes/tickets-pipeline.routes";
 const app = express();
 const allowdedOrigins = (process.env.CLIENT_URL ?? "http://localhost:5173")
   .split(",")
@@ -33,6 +33,7 @@ app.use("/api/dealsStages", dealsRouter);
 app.use("/api/users", userSignUpRouter);
 app.use("/api/auth", userLoginRouter);
 app.use("/api/assistant", assistantRouter);
+app.use("/api/ticketStages", ticketStagesRouter);
 app.use(errorHandler);
 
 if (!process.env.VERCEL) {
