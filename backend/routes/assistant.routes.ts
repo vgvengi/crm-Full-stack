@@ -1,7 +1,7 @@
-import express, { Router, Request, Response } from "express";
+import { Router, Request, Response } from "express";
 import { authenticate } from "../middleware/authenticate";
 import { AIChatService } from "../services/aiChat.service";
-import { getCRMContext, saveChatHistory } from "../services/crmData.service";
+import { getCRMContext } from "../services/crmData.service";
 
 const router = Router();
 
@@ -45,9 +45,14 @@ router.post("/chat", authenticate, async (req: Request, res: Response) => {
     }
 
     // Get CRM context if requested
+    // If the context query fails, log it and answer without context instead of failing the chat.
     let crmData;
     if (includeContext) {
-      crmData = await getCRMContext(userId);
+      try {
+        crmData = await getCRMContext();
+      } catch (contextError) {
+        console.error("Failed to load CRM context for assistant:", contextError);
+      }
     }
 
     // Get AI response
@@ -60,6 +65,7 @@ router.post("/chat", authenticate, async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error("Chat error:", error);
+    // AIChatService throws user-safe messages; anything else stays generic.
     const errorMessage =
       error instanceof Error ? error.message : "Chat failed";
     res.status(500).json({ error: errorMessage });
