@@ -8,9 +8,11 @@ import MeetingCard from "../../components/meetings/MeetingCard";
 import Tasks from "../../components/tasks/Tasks";
 import NewTaskList from "./components/NewTaskList";
 import SalesPipeline from "../../components/sales-pipe-line/SalesPipeline";
+import CustomizelLayoutDrawer from "./components/CustomizelLayoutDrawer";
 
 function Home() {
   const [clickNewTask, setClickNewTask] = useState(false);
+  const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
 
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
@@ -31,14 +33,22 @@ function Home() {
   };
 
   return (
-    <div className="w-full  h-full mt-10 ">
+    <div className="w-full  h-full pt-10 ">
       <div className={`flex flex-col px-4 sm:px-8 md:px-16 lg:px-52.75`}>
         <div className="flex flex-row items-center">
           <p className="">{today}</p>
-          <button className="flex items-center ms-auto cursor-pointer">
+          <button
+            className="  flex items-center ms-auto gap-1 cursor-pointer"
+            onClick={() => setIsCustomizeOpen((prev) => !prev)}
+          >
             <IoSettingsOutline />
             <span>Customize</span>
           </button>
+          {isCustomizeOpen && (
+            <div className="">
+              <CustomizelLayoutDrawer />
+            </div>
+          )}
         </div>
         <p className={`text-4xl  pb-2 mt-2`}>{getGreetings()} </p>
       </div>
