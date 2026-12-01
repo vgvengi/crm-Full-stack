@@ -61,6 +61,38 @@ router.get("/", async (req, res) => {
   }
 });
 
+// Bulk delete: body { ids: number[] }. Notes are removed first so a
+// notes.contact_id foreign key can't block the delete.
+router.delete("/", async (req: Request, res: Response) => {
+  const ids: unknown = req.body?.ids;
+  if (
+    !Array.isArray(ids) ||
+    ids.length === 0 ||
+    !ids.every((id) => Number.isInteger(id) && id > 0)
+  ) {
+    res.status(400).json({ success: false, message: "ids must be a non-empty array of contact ids" });
+    return;
+  }
+
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.query("DELETE FROM notes WHERE contact_id IN (?)", [ids]);
+    const [result] = await connection.query<ResultSetHeader>(
+      "DELETE FROM contacts WHERE id IN (?)",
+      [ids],
+    );
+    await connection.commit();
+    res.json({ success: true, deleted: result.affectedRows });
+  } catch (error) {
+    await connection.rollback();
+    console.error(error);
+    res.status(500).json({ success: false, message: "Failed to delete contacts" });
+  } finally {
+    connection.release();
+  }
+});
+
 // this router is for getting the details of that particular contacts and show in the overview page
 router.get("/:id", async (req: Request, res: Response) => {
   try {
