@@ -1,65 +1,42 @@
+import { RowDataPacket } from "mysql2";
 import db from "../config/db";
 
-interface CRMContext {
-  recentContacts: any[];
-  recentCompanies: any[];
-  recentDeals: any[];
+type ContactSummary = RowDataPacket & {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  jobTitle: string | null;
+  lifeCycleStage: string | null;
+  leadStatus: string | null;
+};
+
+type CompanySummary = RowDataPacket & {
+  id: number;
+  companyName: string;
+  industry: string | null;
+  city: string | null;
+};
+
+export interface CRMContext {
+  recentContacts: ContactSummary[];
+  recentCompanies: CompanySummary[];
 }
 
-export async function getCRMContext(userId: number): Promise<CRMContext> {
-  try {
-    // Fetch recent contacts
-    const [contacts] = await db.query(
-      `SELECT id, name, email, phone FROM contacts WHERE user_id = ? LIMIT 5`,
-      [userId]
-    );
+// Gives the AI a small snapshot of real CRM data.
+// NOTE: contacts/companies have no owner column yet, so this is not scoped
+// per user. Once an `owner_user_id` column exists, filter by it here.
+export async function getCRMContext(): Promise<CRMContext> {
+  const [[contacts], [companies]] = await Promise.all([
+    db.query<ContactSummary[]>(
+      `SELECT id, first_name, last_name, email, jobTitle, lifeCycleStage, leadStatus
+       FROM contacts ORDER BY id DESC LIMIT 5`,
+    ),
+    db.query<CompanySummary[]>(
+      `SELECT id, companyName, industry, city
+       FROM companies ORDER BY id DESC LIMIT 5`,
+    ),
+  ]);
 
-    // Fetch recent companies
-    const [companies] = await db.query(
-      `SELECT id, name, industry FROM companies WHERE user_id = ? LIMIT 5`,
-      [userId]
-    );
-
-    // Fetch recent deals
-    const [deals] = await db.query(
-      `SELECT id, name, stage, amount FROM deals WHERE user_id = ? LIMIT 5`,
-      [userId]
-    );
-
-    return {
-      recentContacts: contacts || [],
-      recentCompanies: companies || [],
-      recentDeals: deals || [],
-    };
-  } catch (error) {
-    console.error("Error fetching CRM context:", error);
-    return {
-      recentContacts: [],
-      recentCompanies: [],
-      recentDeals: [],
-    };
-  }
-}
-
-export async function saveChatHistory(
-  userId: number,
-  title: string,
-  messages: any[]
-): Promise<number> {
-  try {
-    const query = `
-      INSERT INTO chat_histories (user_id, title, messages, created_at, updated_at)
-      VALUES (?, ?, ?, NOW(), NOW())
-    `;
-    const [result] = await db.query(query, [
-      userId,
-      title,
-      JSON.stringify(messages),
-    ]);
-
-    return (result as any).insertId;
-  } catch (error) {
-    console.error("Error saving chat history:", error);
-    throw new Error("Failed to save chat history");
-  }
+  return { recentContacts: contacts, recentCompanies: companies };
 }
