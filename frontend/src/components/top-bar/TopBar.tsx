@@ -1,29 +1,54 @@
 import { useState, useRef, useEffect } from "react";
-
 import { CiSearch } from "react-icons/ci";
-import { FaPlus } from "react-icons/fa6";
+import { Plus } from "lucide-react";
 import { GrUpgrade } from "react-icons/gr";
-import { PiStarFourFill } from "react-icons/pi";
+import logo_png from "../../assets/hubspot-logo.png";
+import Sparkle from "../../assets/breeze-symbol.svg";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../ui/tooltip";
 import useClickOutSide from "@/hooks/useClickOutSide";
 
 import SearchInput from "./SearchInput";
-import topNavItems from "./top-bar-lists/top-bar-items";
-import topBarNewList from "./top-bar-lists/top-bar-new-list";
+import topBarItems from "./top-bar-lists/topBarItems";
+import topBarNewList from "./top-bar-lists/topBarCreateMenu";
 import { clearAuthenticated } from "@/auth";
+import { apiFetch } from "@/lib/api";
+import NewAccounts from "@/pages/contact/create-new/NewAccounts";
+import CompanyForm from "@/pages/companies/components/CompanyForm";
 
 type User = {
   email: string;
   name: string;
 };
-
-function TopNav() {
+type TopNavProps = {
+  onBreezeAssistantToggle: () => void;
+  isBreezeAssistantOpen: boolean;
+};
+function TopNav({
+  onBreezeAssistantToggle,
+  isBreezeAssistantOpen,
+}: TopNavProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [createNew, setCreateNew] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
   const createRef = useRef<HTMLDivElement | null>(null);
+
+  const [openForm, setOpenForm] = useState<string | null>(null);
+  // const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [activeAction, setActiveAction] = useState<string | null>("");
+
+  // It decides which Icon you clicked
+  const handleActionClick = (action: string) => {
+    setActiveAction((prev) => (prev === action ? null : action));
+  };
+
+  const handleCreateNew = (type: string) => {
+    setCreateNew(false);
+    setOpenForm(type);
+  };
+  const closeForm = () => setOpenForm(null);
+
   useClickOutSide(ref, () => {
     setSearchOpen(false);
   });
@@ -37,12 +62,7 @@ function TopNav() {
 
     async function fetchUser() {
       try {
-        const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/auth/me`,
-          {
-            credentials: "include",
-          },
-        );
+        const response = await apiFetch(`/auth/me`);
 
         if (!response.ok) {
           if (response.status === 401) {
@@ -74,6 +94,9 @@ function TopNav() {
   return (
     <div className="h-full w-full flex items-center px-4">
       <div ref={ref} className="flex flex-row flex-1 min-w-0 max-w-100">
+        <div>
+          <img src={logo_png} alt="hubspot log" className="w-5.25 h-5.25" />
+        </div>
         <div
           className=" flex flex-row items-center  rounded-2xl border w-full h-8 cursor-pointer 
       ml-3 sm:ml-10 md:ml-14 border-0.1 hover:bg-[#4D4D4D]"
@@ -96,16 +119,34 @@ function TopNav() {
           </div>
         )}
       </div>
-
+      <button
+        aria-expanded={isBreezeAssistantOpen}
+        aria-label="Toggle Breeze Assistant"
+        className="flex flex-row items-center gap-2 hover:bg-[#4D4D4D] px-3 py-1 
+      rounded-2xl ml-2 cursor-pointer"
+        onClick={onBreezeAssistantToggle}
+      >
+        <img src={Sparkle} className="h-5 w-5" />
+        <span className="text-white">Breeze Assistant</span>
+      </button>
+      {isBreezeAssistantOpen && <div></div>}
+      <div className="flex ms-auto shrink-0">
+        <div className="hidden lg:flex flex-row items-center gap-2 mr-2">
+          <GrUpgrade color="white" />
+          <p className="text-white">Upgrade</p>
+        </div>
+      </div>
+      {/* this div is divider  */}
+      <div className="hidden lg:block w-0.5 h-8 bg-[#4D4D4D] mx-2 "></div>
       <div className="relative flex items-center" ref={createRef}>
         <Tooltip>
           <TooltipTrigger asChild>
             {/* <div className="flex items-center"> */}
             <button
-              className="w-7 h-6 ml-2 border cursor-pointer hover:bg-[#4D4D4D]  border-white rounded-[20px]"
+              className="w-8.5 h-8.5 flex justify-center items-center  cursor-pointer hover:bg-[#4D4D4D]   rounded-[20px]"
               onClick={() => setCreateNew((prev) => !prev)}
             >
-              <FaPlus className="px-1 py-1" size={25} color="white" />
+              <Plus size={15} color="white" />
             </button>
             {/* </div> */}
           </TooltipTrigger>
@@ -115,20 +156,21 @@ function TopNav() {
         </Tooltip>
         {createNew && (
           <div
-            // ref={createRef}
-            className="w-50 h-fit top-full right-0 
-              left-0 mt-3  rounded-2xl shadow-2xl  
-              flex flex-col absolute bg-[#333333]"
+            ref={createRef}
+            className="w-45 h-fit top-full  mt-3  rounded shadow-2xl  
+            z-100  flex flex-col absolute bg-[#333333]  py-1"
           >
             {topBarNewList.map((newlists) => {
               return (
-                <div className="px-3 py-2" key={newlists.id}>
-                  <div
-                    className="cursor-pointer hover:bg-[#4D4D4D]  
-                  rounded-1xl"
+                <div className="  hover:bg-[#4D4D4D] rounded" key={newlists.id}>
+                  <button
+                    className="cursor-pointer rounded-2xl w-full"
+                    onClick={() => handleCreateNew(newlists.type)}
                   >
-                    <p className="px-5 py-3">{newlists.label}</p>
-                  </div>
+                    <p className="text-start px-5 py-3 text-zinc-50 ">
+                      {newlists.label}
+                    </p>
+                  </button>
                 </div>
               );
             })}
@@ -136,32 +178,27 @@ function TopNav() {
         )}
       </div>
 
-      <div className="flex ms-auto shrink-0">
-        <div className="hidden lg:flex flex-row items-center gap-2 mr-2">
-          <GrUpgrade color="white" />
-          <p className="text-white">Upgrade</p>
-        </div>
-      </div>
-      <div className="hidden lg:block w-0.5 h-8 bg-[#4D4D4D] mx-2 "></div>
       <div className="flex flex-row shrink-0">
-        {topNavItems.map((topmenu) => {
+        {topBarItems.map((topmenu) => {
           const Icon = topmenu.icon;
+          const isActive = activeAction === topmenu.action;
           return (
             <div className="flex flex-row" key={topmenu.id}>
-              <button className="w-7.5 h-7.5 mx-1.25 p-2 rounded-2xl hover:bg-[#4D4D4D] cursor-pointer">
-                <Icon color="#FFFFFF" />
-              </button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    className={`flex items-center justify-center w-8.5 h-8.5 mx-1.25 p-2 rounded-2xl hover:bg-[#4D4D4D] cursor-pointer`}
+                    onClick={() => handleActionClick(topmenu.action)}
+                    aria-expanded={isActive}
+                  >
+                    <Icon color="#FFFFFF" size={15} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>{topmenu.label}</TooltipContent>
+              </Tooltip>
             </div>
           );
         })}
-      </div>
-      <div className="w-0.5 h-8 bg-[#4D4D4D] mx-2 "></div>
-
-      <div className="shrink-0">
-        <button className=" flex flex-row items-center gap-3 px-3 sm:px-6 py-6 cursor-pointer">
-          <PiStarFourFill color="white" />
-          <p className="hidden sm:inline text-white">Assistant</p>
-        </button>
       </div>
       <div className="hidden md:block w-0.5 h-8 bg-[#4D4D4D] mx-2 "></div>
 
@@ -173,6 +210,16 @@ function TopNav() {
           {user?.name ?? "Loading..."}
         </p>
       </div>
+
+      {openForm === "contact" && <NewAccounts onClose={closeForm} />}
+      {openForm === "company" && (
+        <>
+          <div className="fixed inset-0 z-50 bg-black/30" onClick={closeForm} />
+          <div className="fixed inset-y-0 right-0 z-100 flex w-150 max-w-full flex-col bg-white shadow-2xl">
+            <CompanyForm onClose={closeForm} />
+          </div>
+        </>
+      )}
     </div>
   );
 }
