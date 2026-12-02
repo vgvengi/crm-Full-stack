@@ -1,4 +1,4 @@
-import mysql from "mysql2/promise";
+import mysql, { ResultSetHeader } from "mysql2/promise";
 
 const db = mysql.createPool({
   host: process.env.DB_HOST,
@@ -18,10 +18,10 @@ export async function saveChatConversation(userId:number , title:string){
   const connection = await db.getConnection();
   try{
     const [result] = await connection.execute(
-       'INSERT INTO chat_conversation (user_id, title) VALUES (?, ?)',
+       'INSERT INTO chat_conversations (user_id, title) VALUES (?, ?)',
       [userId, title]
     );
-    return (result as any).insertedId;
+    return (result as ResultSetHeader).insertId;
   }finally{
     connection.release();
   }
@@ -44,14 +44,11 @@ export async function saveChatMessage(
   }
 }
 
-export async function getChatHistory(
-  messages:string,
-  conversationId:number
-){
+export async function getChatHistory(conversationId: number) {
   const connection =await db.getConnection();
   try{
     const [messages] = await connection.execute(
-      `SELECT role,content,created_at FROM chat_messages_individual WHERE conversation_id =? ORDER BY created_at ASC`
+      `SELECT role,content,created_at FROM chat_messages_individual WHERE conversation_id =? ORDER BY created_at ASC`,
       [conversationId]
     );
     return messages
