@@ -4,6 +4,7 @@ import BreezeHeader from "./BreezeHeader";
 import ChatMessages from "./ChatMessages";
 import SuggestedPrompts from "./SuggestedPrompts";
 import ChatInput from "./ChatInput";
+import { apiFetch } from "@/lib/api";
 
 type BreezeAssistantProps = {
   onClose: () => void;
@@ -44,11 +45,9 @@ export default function BreezeAssistant({ onClose }: BreezeAssistantProps) {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/assistant/chat`,
+      const response = await apiFetch(`/assistant/chat`,
         {
           method: "POST",
-          credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             message: trimmed,
