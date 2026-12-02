@@ -15,6 +15,8 @@ import { clearAuthenticated } from "@/auth";
 import { apiFetch } from "@/lib/api";
 import NewAccounts from "@/pages/contact/create-new/NewAccounts";
 import CompanyForm from "@/pages/companies/components/CompanyForm";
+import NotificationPanel from "../notification/NotificationPanel";
+import Settings from "../settings/Settings";
 
 type User = {
   email: string;
@@ -36,7 +38,7 @@ function TopNav({
 
   const [openForm, setOpenForm] = useState<string | null>(null);
   // const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-  const [activeAction, setActiveAction] = useState<string | null>("");
+  const [activeAction, setActiveAction] = useState<string | null>(null);
 
   // It decides which Icon you clicked
   const handleActionClick = (action: string) => {
@@ -199,6 +201,10 @@ function TopNav({
             </div>
           );
         })}
+        {activeAction === "notification" && (
+          <NotificationPanel onClose={() => setActiveAction(null)} />
+        )}
+        {activeAction === "settings" && <Settings />}
       </div>
       <div className="hidden md:block w-0.5 h-8 bg-[#4D4D4D] mx-2 "></div>
 
