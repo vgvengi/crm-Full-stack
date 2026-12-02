@@ -1,5 +1,5 @@
 import { FiX } from "react-icons/fi";
-import sparkleIcon from "../../assets/sparkle-icon.svg";
+import sparkleIcon from "../../assets/breeze-symbol.svg";
 import BreezeMenu from "./BreezeMenu";
 
 type BreezeHeaderProps = {
@@ -23,7 +23,7 @@ export default function BreezeHeader({
             className="flex items-center hover:bg-[#F0F0F0] px-3 py-2 rounded-2xl"
             onClick={onToggleMenu}
           >
-            <img alt="Breeze" className="h-4 w-4" src={sparkleIcon} />
+            <img alt="Breeze" className="h-5 w-5" src={sparkleIcon} />
             <span>Breeze</span>
           </button>
           <BreezeMenu isOpen={isBreezeMenuOpen} onMenuClick={onMenuClick} />
