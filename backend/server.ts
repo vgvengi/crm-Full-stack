@@ -9,14 +9,15 @@ import userSignUpRouter from "./routes/users.signup.routes";
 import userLoginRouter from "./routes/users.login.routes";
 import assistantRouter from "./routes/assistant.routes";
 import ticketStagesRouter from "./routes/tickets-pipeline.routes";
+import { authenticate } from "./middleware/authenticate";
 const app = express();
-const allowdedOrigins = (process.env.CLIENT_URL ?? "http://localhost:5173")
+const allowedOrigins = (process.env.CLIENT_URL ?? "http://localhost:5173")
   .split(",")
   .map((url) => url.trim());
 app.use(
   cors({
     credentials: true,
-    origin: allowdedOrigins,
+    origin: allowedOrigins,
   }),
 );
 app.use(express.json());
@@ -27,13 +28,16 @@ app.get("/", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/api/contacts", contactRouter);
-app.use("/api/companies", companyRouter);
-app.use("/api/dealsStages", dealsRouter);
+// Public routes: creating an account and logging in.
 app.use("/api/users", userSignUpRouter);
 app.use("/api/auth", userLoginRouter);
-app.use("/api/assistant", assistantRouter);
-app.use("/api/ticketStages", ticketStagesRouter);
+
+// Everything below requires a valid session cookie.
+app.use("/api/contacts", authenticate, contactRouter);
+app.use("/api/companies", authenticate, companyRouter);
+app.use("/api/dealsStages", authenticate, dealsRouter);
+app.use("/api/ticketStages", authenticate, ticketStagesRouter);
+app.use("/api/assistant", authenticate, assistantRouter);
 app.use(errorHandler);
 
 if (!process.env.VERCEL) {
