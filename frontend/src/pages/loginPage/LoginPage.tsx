@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { GoUnlock } from "react-icons/go";
 import { markAuthenticated } from "../../auth";
+import { apiFetch } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
 
 type LoginResponse = {
   success?: boolean;
@@ -16,6 +18,7 @@ type LoginResponse = {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -28,11 +31,9 @@ export default function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/auth/login`,
+      const response = await apiFetch(`/auth/login`,
         {
           body: JSON.stringify({ email, password }),
-          credentials: "include",
           headers: { "Content-Type": "application/json" },
           method: "POST",
         },
@@ -45,6 +46,8 @@ export default function LoginPage() {
       }
 
       markAuthenticated();
+      // Drop any cached "logged out" answer so ProtectedRouter re-checks the new cookie.
+      await queryClient.invalidateQueries({ queryKey: ["session"] });
       navigate("/dashboard");
     } catch (requestError) {
       console.error("Login request failed:", requestError);
