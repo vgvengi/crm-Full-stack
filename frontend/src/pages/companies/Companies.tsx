@@ -4,16 +4,19 @@ import CompaniesTable from "./components/CompaniesTable";
 import CompaniesTableRow from "./components/CompaniesTableRow";
 function Companies() {
   return (
- <div className="flex w-full  ms-auto h-full flex-col py-1  bg-white">
+ <div className="h-full min-h-0 w-full rounded-2xl border-2 shadow-2xl">
+  <div className="flex h-full min-h-0 flex-col p-2">
+    <div className="flex min-h-0 flex-1 flex-col bg-white">
       <CompaniesHeader />
       <CompaniesTable />
-      <CompaniesTableRow />
-
-      <div className="flex-1 overflow-hidden">
+      <div className="mt-4 min-h-0 flex-1 overflow-auto rounded-xl border">
+        <CompaniesTableRow />
       </div>
-      <div className="mb-2">
-      <CompaniesFooter/>
-      </div>
+    </div>
+    <div className="shrink-0 border-t bg-white">
+      <CompaniesFooter />
+    </div>
+  </div>
     </div>
   )
 }

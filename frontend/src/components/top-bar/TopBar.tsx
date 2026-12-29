@@ -7,6 +7,7 @@ import Sparkle from "../../assets/breeze-symbol.svg";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../ui/tooltip";
 import useClickOutSide from "@/hooks/useClickOutSide";
+import { useNavigate } from "react-router-dom";
 
 import SearchInput from "./SearchInput";
 import topBarItems from "./top-bar-lists/topBarItems";
@@ -16,7 +17,7 @@ import { apiFetch } from "@/lib/api";
 import NewAccounts from "@/pages/contact/create-new/NewAccounts";
 import CompanyForm from "@/pages/companies/components/CompanyForm";
 import NotificationPanel from "../notification/NotificationPanel";
-import Settings from "../settings/Settings";
+import UserInfo from "./UserInfo";
 
 type User = {
   email: string;
@@ -26,10 +27,13 @@ type TopNavProps = {
   onBreezeAssistantToggle: () => void;
   isBreezeAssistantOpen: boolean;
 };
+
 function TopNav({
   onBreezeAssistantToggle,
   isBreezeAssistantOpen,
 }: TopNavProps) {
+  const navigate = useNavigate();
+
   const [searchOpen, setSearchOpen] = useState(false);
   const [createNew, setCreateNew] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -39,9 +43,13 @@ function TopNav({
   const [openForm, setOpenForm] = useState<string | null>(null);
   // const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [activeAction, setActiveAction] = useState<string | null>(null);
-
+  const [userInfo, setUserInfo] = useState(false);
   // It decides which Icon you clicked
   const handleActionClick = (action: string) => {
+    if (action === "settings") {
+      navigate("settings");
+      return;
+    }
     setActiveAction((prev) => (prev === action ? null : action));
   };
 
@@ -85,7 +93,6 @@ function TopNav({
         console.error("Failed to fetch the current user:", error);
       }
     }
-
     void fetchUser();
 
     return () => {
@@ -158,7 +165,6 @@ function TopNav({
         </Tooltip>
         {createNew && (
           <div
-            ref={createRef}
             className="w-45 h-fit top-full  mt-3  rounded shadow-2xl  
             z-100  flex flex-col absolute bg-[#333333]  py-1"
           >
@@ -201,21 +207,20 @@ function TopNav({
             </div>
           );
         })}
-        {activeAction === "notification" && (
-          <NotificationPanel onClose={() => setActiveAction(null)} />
-        )}
-        {activeAction === "settings" && <Settings />}
+        {activeAction === "notification" && <NotificationPanel />}
+        {/* {activeAction === "settings" && <Settings />} */}
       </div>
       <div className="hidden md:block w-0.5 h-8 bg-[#4D4D4D] mx-2 "></div>
 
-      <div className="hidden md:block">
-        <p
-          className="p-6
-        text-white"
-        >
-          {user?.name ?? "Loading..."}
-        </p>
-      </div>
+      {/* <div className="hidden md:block"> */}
+      <button
+        className="p-2 px-3 cursor-pointer rounded-2xl
+        text-white hover:bg-gray-700"
+      >
+        {user?.name ?? "Loading..."}
+      </button>
+      {/* </div> */}
+      {userInfo && <UserInfo user={user} onClose={() => setUserInfo(false)} />}
 
       {openForm === "contact" && <NewAccounts onClose={closeForm} />}
       {openForm === "company" && (

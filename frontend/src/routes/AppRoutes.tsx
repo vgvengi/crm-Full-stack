@@ -12,6 +12,7 @@ import SignUpPage from "@/pages/signUpPage/SignUpPage";
 import ContactRecordPage from "@/pages/contact/contactRecordPage/ContactRecordPage";
 import Tickets from "../pages/tickets/Tickets";
 import ProtectedRouter from "../components/protectedRouter/ProtectedRouter";
+import Settings from "@/pages/settings/Settings";
 
 export default function AppRoutes() {
   return (
@@ -30,6 +31,7 @@ export default function AppRoutes() {
           <Route path="deals/edit-properties" element={<EditProperties />} />
           <Route path="deals/general" element={<GeneralProperty />} />
           <Route path="tickets" element={<Tickets />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
       </Route>
     </Routes>

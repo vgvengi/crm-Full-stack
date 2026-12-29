@@ -17,24 +17,22 @@ export default function Dashboard() {
           }
         />
       </div>
-      <div className="flex flex-row overflow-hidden">
-        <div className="w-14 shrink-0 overflow-hidden bg-[#333333]">
-          <SideNav />
-        </div>
+      <div className="flex min-h-0 flex-row overflow-hidden">
+        <SideNav />
         <div className="flex flex-1 overflow-hidden rounded-tl-2xl bg-white">
-        {/* <main className="px-8 py-1.4  flex-1 rounded-l-5xl overflow-x-hidden overflow-y-hidden   bg-white"> */}
-        {isBreezeAssistantOpen && (
-          <BreezeAssistant onClose={() => setIsBreezeAssistantOpen(false)} />
-        )}
-        <div className="flex flex-1 min-h-0 min-w-0">
-          <main
-            className="h-full w-full overflow-hidden
+          {/* <main className="px-8 py-1.4  flex-1 rounded-l-5xl overflow-x-hidden overflow-y-hidden   bg-white"> */}
+          {isBreezeAssistantOpen && (
+            <BreezeAssistant onClose={() => setIsBreezeAssistantOpen(false)} />
+          )}
+          <div className="flex flex-1 min-h-0 min-w-0">
+            <main
+              className="h-full w-full min-h-0
         border border-gray-300 bg-white shadow-[0_4px_20px_rgba(0,0,0,0.12)]
-        p-3"
-          >
-            <Outlet />
-          </main>
-        </div>
+        p-3 overflow-y-auto"
+            >
+              <Outlet />
+            </main>
+          </div>
         </div>
       </div>
     </div>

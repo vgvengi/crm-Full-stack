@@ -4,7 +4,12 @@ import { PiNotePencilLight } from "react-icons/pi";
 import { useQuery } from "@tanstack/react-query";
 import DataAnalysis from "../../../../assets/DataAnalysis.svg";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
-import { Tooltip,TooltipTrigger, TooltipContent } from "../../../../ui/tooltip";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "../../../../ui/tooltip";
+import { apiFetch } from "@/lib/api";
 
 // ---------- Types ----------
 type Note = {
@@ -21,11 +26,10 @@ type RecentInteractionData = {
 const fetchRecentInteraction = async (
   contactId: number,
 ): Promise<RecentInteractionData> => {
-  const base = import.meta.env.VITE_API_URL;
 
   const [contactRes, notesRes] = await Promise.all([
-    fetch(`${base}/contacts/${contactId}`),
-    fetch(`${base}/contacts/${contactId}/notes`),
+    apiFetch(`/contacts/${contactId}`),
+    apiFetch(`/contacts/${contactId}/notes`),
   ]);
 
   // TanStack only knows about errors if you THROW
@@ -114,31 +118,29 @@ export default function RecentInteraction({ contactId }: Props) {
           </div>
         )}
       </div>
-     
+
       <div className="flex  m-3 ">
         <Tooltip>
           <TooltipTrigger asChild>
-
-        <span className="p-2  hover:bg-gray-300 rounded">
-          <ThumbsUp size={15} />
-        </span>
+            <span className="p-2  hover:bg-gray-300 rounded">
+              <ThumbsUp size={15} />
+            </span>
           </TooltipTrigger>
           <TooltipContent side="bottom">
             <p>This is What I expected </p>
           </TooltipContent>
         </Tooltip>
-     <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="p-2 rounded hover:bg-gray-300">
-          <ThumbsDown size={15} />
-        </span>
-      </TooltipTrigger>
-      <TooltipContent side="bottom">
-        <p>This is not what I expected</p>
-      </TooltipContent>
-     </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="p-2 rounded hover:bg-gray-300">
+              <ThumbsDown size={15} />
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p>This is not what I expected</p>
+          </TooltipContent>
+        </Tooltip>
       </div>
-
     </div>
   );
 }

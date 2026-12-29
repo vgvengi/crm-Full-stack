@@ -6,7 +6,7 @@ export default function CompaniesFooter() {
       <div className="px-3 py-0.1 bg-[#E7E7E7] rounded-2xl">
         <p> 1 Company</p>
       </div>
-      <div className="flex flex-row items-center ms-auto gap-[8px]">
+      <div className="flex flex-row items-center ms-auto gap-2">
         <Tooltip>
           <TooltipTrigger asChild>
 

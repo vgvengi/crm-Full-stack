@@ -1,6 +1,5 @@
 import { NextFunction, Request, Response, Router } from "express";
 import db from "../config/db";
-import { error } from "node:console";
 const router = Router();
 
 router.get(

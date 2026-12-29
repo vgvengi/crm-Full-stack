@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { RiContactsBook3Line } from "react-icons/ri";
 import { FaBuilding, FaRegHandshake } from "react-icons/fa";
 import { MdOutlineHome } from "react-icons/md";
+import { PanelLeft, Ticket } from "lucide-react";
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../ui/tooltip";
@@ -8,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../../ui/tooltip";
 // import Contacts from "../../pages/contact/Contacts";
 
 function SideNav() {
+  const [isExpanded, setIsExpanded] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const sideNavList = [
@@ -35,48 +38,81 @@ function SideNav() {
       icon: FaRegHandshake,
       path: "/dashboard/deals",
     },
+    {
+      id: "Tickets",
+      label: "Tickets",
+      icon: Ticket,
+      path: "/dashboard/tickets",
+    },
   ];
 
+  const toggleLabel = isExpanded ? "Collapse navigation" : "Expand navigation";
+
   return (
-    <div className="h-full w-full bg-[#333333] flex flex-col items-center pt-3">
-      {sideNavList.map((sideNavigate, index) => {
-        const Icon = sideNavigate.icon;
-        return (
-          <div
-            key={sideNavigate.id}
-            className="w-full flex flex-col items-center"
-          >
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center p-0
-             cursor-pointer rounded-full hover:bg-[#4D4D4D]
-             ${
-               location.pathname === sideNavigate.path
-                 ? "bg-[#4D4D4D]"
-                 : "hover:bg-[#4D4D4D]"
-             }
-              `}
-                  onClick={() => {
-                    navigate(sideNavigate.path);
-                  }}
-                >
-                  {/* {sideNavigate.icon} */}
-                  <div className="flex h-5 w-5 items-center justify-center">
-                    <Icon className="" size={16} color="white" />
-                  </div>
-                  {/* <p className="text-white">{sideNavigate.label}</p> */}
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <p>{sideNavigate.label}</p>
-              </TooltipContent>
-            </Tooltip>
-            {index === 0 && <div className="my-4 h-px w-8 bg-white"></div>}
-          </div>
-        );
-      })}
-    </div>
+    <nav
+      aria-label="Main navigation"
+      className={`flex h-full shrink-0 flex-col overflow-hidden bg-[#333333] px-2 py-3
+        transition-[width] duration-200 ${isExpanded ? "w-60" : "w-14"}`}
+    >
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+        {sideNavList.map((sideNavigate, index) => {
+          const Icon = sideNavigate.icon;
+          const isActive = location.pathname === sideNavigate.path;
+          return (
+            <div key={sideNavigate.id}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={sideNavigate.label}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`flex h-10 w-full cursor-pointer items-center gap-3 overflow-hidden
+                      rounded-full px-2.5 text-white hover:bg-[#4D4D4D]
+                      ${isActive ? "bg-[#4D4D4D]" : ""}
+                      ${isActive && isExpanded ? "ring-1 ring-inset ring-[#FF4800]" : ""}`}
+                    onClick={() => navigate(sideNavigate.path)}
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+                      <Icon size={16} color="white" />
+                    </span>
+                    {isExpanded && (
+                      <span className="whitespace-nowrap text-sm">
+                        {sideNavigate.label}
+                      </span>
+                    )}
+                  </button>
+                </TooltipTrigger>
+                {!isExpanded && (
+                  <TooltipContent side="right">
+                    <p>{sideNavigate.label}</p>
+                  </TooltipContent>
+                )}
+              </Tooltip>
+              {index === 0 && <hr className="mx-1 my-2 border-[#666666]" />}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex shrink-0 justify-end pt-2">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label={toggleLabel}
+              aria-expanded={isExpanded}
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full hover:bg-[#4D4D4D]"
+              onClick={() => setIsExpanded((previous) => !previous)}
+            >
+              <PanelLeft size={18} color="white" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            <p>{toggleLabel}</p>
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    </nav>
   );
 }
 

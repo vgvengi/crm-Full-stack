@@ -31,13 +31,11 @@ export default function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const response = await apiFetch(`/auth/login`,
-        {
-          body: JSON.stringify({ email, password }),
-          headers: { "Content-Type": "application/json" },
-          method: "POST",
-        },
-      );
+      const response = await apiFetch(`/auth/login`, {
+        body: JSON.stringify({ email, password }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      });
       const data: LoginResponse = await response.json().catch(() => ({}));
 
       if (!response.ok || !data.success) {
@@ -77,7 +75,7 @@ export default function LoginPage() {
           >
             H
           </span>
-          HubSpot CRM
+          CRM
         </div>
         <div className="relative max-w-xl">
           <p
@@ -93,7 +91,7 @@ export default function LoginPage() {
             Manage contacts, companies, and deals from one focused workspace.
           </p>
         </div>
-        <p className="relative text-sm text-[#b8dfd8]">HubSpot CRM workspace</p>
+        <p className="relative text-sm text-[#b8dfd8]"> CRM workspace</p>
       </section>
 
       <section
@@ -111,7 +109,7 @@ export default function LoginPage() {
             >
               H
             </span>
-            HubSpot CRM
+            CRM
           </div>
           <p
             className="text-sm font-semibold uppercase
@@ -215,7 +213,7 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-8 text-center text-sm text-slate-600">
-            New to HubSpot CRM?{" "}
+            New to CRM?{" "}
             <Link
               className="font-semibold text-[#0b6b66] hover:underline"
               to="/sign-up"

@@ -15,7 +15,7 @@ router.post("/", async (req: Request, res: Response) => {
     companyOwner,
     phoneNumber,
     city,
-    stateRegion,
+    CountryRegion,
     industry,
   } = req.body;
 
@@ -23,7 +23,7 @@ router.post("/", async (req: Request, res: Response) => {
         companyOwner,
         phoneNumber,
         city,
-        stateRegion,
+        countryAndRegion,
         industry)
         VALUES(?,?,?,?,?,?,?)`;
 
@@ -34,14 +34,14 @@ router.post("/", async (req: Request, res: Response) => {
       companyOwner,
       phoneNumber,
       city,
-      stateRegion,
+      CountryRegion,
       industry,
     ]);
 
     res.status(201).json({
       success: true,
       message: "Companies created successfully",
-      companytId: result.insertId,
+      companyId: result.insertId,
     });
   } catch (error) {
     console.log(error);
@@ -58,8 +58,10 @@ router.get("/", async (req: Request, res: Response) => {
     const [rows] = await db.query("SELECT * FROM companies");
     res.json(rows);
   } catch (error) {
+    console.error("Error fetching companies:", error);
     res.status(500).json({
-      message: "Faild to get companies",
+      success: false,
+      message: "Failed to get companies",
     });
   }
 });
