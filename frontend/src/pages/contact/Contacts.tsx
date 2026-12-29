@@ -11,7 +11,6 @@ import {
   ChevronUp,
 } from "lucide-react";
 import useClickOutSide from "@/hooks/useClickOutSide";
-import CreateNew from "./create-new/CreateNew";
 import NewAccounts from "./create-new/NewAccounts";
 import ContactsFooter from "./ContactsFooter";
 import EditCompanies from "./EditContacts";
@@ -22,10 +21,6 @@ import { useContactsQuery } from "./useContactsQuery";
 function Contacts() {
   // open setopen is for Create Account
   const [open, setOpen] = useState(false);
-
-  // createNew setCreateNew control the visiblity of  creating Account state
-  const [createNew, setCreateNew] = useState(false);
-
   // for hiding the contacts
   const [isCollapase, setIsCollapse] = useState(false);
 
@@ -124,7 +119,7 @@ function Contacts() {
                   cursor-pointer hover:bg-[#cccccc]"
                           onClick={() => {
                             setOpen(false);
-                            setCreateNew(true);
+                            setShowNewAccount(true);
                           }}
                         >
                           Create new
@@ -137,7 +132,7 @@ function Contacts() {
                         </button>
                       </div>
                     )}
-                    {createNew && (
+                    {/* {createNew && (
                       <CreateNew
                         onClose={() => setCreateNew(false)}
                         onSetUpMySelf={() => {
@@ -145,7 +140,7 @@ function Contacts() {
                           setShowNewAccount(true);
                         }}
                       />
-                    )}
+                    )} */}
                     {showNewAccount && (
                       <NewAccounts onClose={() => setShowNewAccount(false)} />
                     )}
