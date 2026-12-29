@@ -6,7 +6,7 @@ import { BrowserRouter } from "react-router-dom";
 import { TooltipProvider } from "./ui/tooltip.tsx";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { AppProvider } from "./context/AuthContext.tsx";
+import { AuthProvider } from "./context/AuthContext.tsx";
 // Created once, OUTSIDE any component
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,9 +23,9 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <TooltipProvider>
-          <AppProvider>
+          <AuthProvider>
             <App />
-          </AppProvider>
+          </AuthProvider>
           <ReactQueryDevtools initialIsOpen={false} />
         </TooltipProvider>
       </BrowserRouter>
