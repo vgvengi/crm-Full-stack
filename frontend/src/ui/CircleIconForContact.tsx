@@ -9,14 +9,16 @@ type Icon = {
 function CircleIconForContact({ icon: Icon, label, onClick }: Icon) {
   return (
     <>
-    <button
-      onClick={onClick}
-      className="flex  cursor-pointer rounded-full border w-8 h-8 justify-center items-center gap-1"
+      <button
+        onClick={onClick}
+        className="flex m-w-0 flex-1 cursor-pointer flex-col items-center gap-1"
       >
-      <Icon />
-    </button>
-      <span className="truncate ">{label}</span>
-      </>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-500 hover:bg-[#E0FCFA]">
+          <Icon size={15} />
+        </span>
+        <span className=" w-full truncate text-sm ">{label}</span>
+      </button>
+    </>
   );
 }
 

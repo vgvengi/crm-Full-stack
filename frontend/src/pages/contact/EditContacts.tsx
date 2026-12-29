@@ -78,7 +78,7 @@ function EditContacts({ selectedIds, onClose }: EditContactsProps) {
             Edit
           </button>
           {edit && (
-            <div className="fixed inset-0 z-[900] flex items-center justify-center">
+            <div className="fixed inset-0 z-900 flex items-center justify-center">
               {/* Backdrop */}
               <div
                 className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"

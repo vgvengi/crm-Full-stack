@@ -8,7 +8,7 @@ export default function CompaniesTable() {
         <BiBuilding />
         All Companies
       </button>
-      <button className="flex flex-row items-center gap-1 px-2 py-2 cursor-pointer hover:bg-[#4D4D4D]">
+      <button className="flex flex-row items-center gap-1 px-2 py-2 cursor-pointer">
         <BiBuilding />
         My Companies
       </button>

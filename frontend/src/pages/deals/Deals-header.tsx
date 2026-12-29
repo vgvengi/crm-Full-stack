@@ -1,10 +1,10 @@
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiChevronDown, FiMoreVertical } from "react-icons/fi";
 import { HiOutlineSquares2X2 } from "react-icons/hi2";
 import useClickOutSide from "@/hooks/useClickOutSide";
 
-export default function DealsHeader() {
+export default function DealsHeader({ onCreateDeal }: { onCreateDeal: () => void }) {
   const [edit, setEdit] = useState(false);
   const [addDeal, setAddDeal] = useState(false);
   const moreRef = useRef<HTMLDivElement | null>(null);
@@ -100,7 +100,13 @@ export default function DealsHeader() {
              z-50"
             >
               <ul className="">
-                <li className="px-5 py-3 hover:bg-gray-100 rounded-md cursor-pointer">
+                <li
+                  className="px-5 py-3 hover:bg-gray-100 rounded-md cursor-pointer"
+                  onClick={() => {
+                    setAddDeal(false);
+                    onCreateDeal();
+                  }}
+                >
                   Create new
                 </li>
                 <li className="px-5 py-3 hover:bg-gray-100 rounded-md cursor-pointer">

@@ -12,9 +12,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
 import {
   Popover,
   PopoverContent,
-  PopoverTitle,
   PopoverTrigger,
 } from "@/ui/popover";
+import { apiFetch } from "@/lib/api";
 
 type Props = {
   contactId: number;
@@ -167,8 +167,7 @@ function NotePanel({ contactId, contactName, onClose, onCreated }: Props) {
     setSaving(true);
     setError("");
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/contacts/${contactId}/notes`,
+      const res = await apiFetch(`/contacts/${contactId}/notes`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -197,7 +196,7 @@ function NotePanel({ contactId, contactName, onClose, onCreated }: Props) {
       // `fixed bottom-4 right-4` is still the STARTING position.
       // `cursor-grab` was removed from here: the whole panel isn't draggable,
       // only the grip, so the textarea keeps its normal text cursor.
-      className="fixed bottom-4 right-4 z-50 w-140 max-w-[calc(100vw-2rem)] rounded-lg border border-gray-200 bg-white shadow-2xl"
+      className="fixed bottom-22 right-6 z-50 w-140 max-w-[calc(100vw-2rem)] rounded-lg border border-gray-200 bg-white shadow-2xl"
       // Moving with `transform` instead of changing top/left/bottom/right:
       // 1. it doesn't change the layout, so the browser can move the panel
       //    cheaply and smoothly
@@ -354,7 +353,7 @@ function NotePanel({ contactId, contactName, onClose, onCreated }: Props) {
                   <p>Font</p>
                 </TooltipContent>
               </Tooltip>
-              
+
               <button>
 
               </button>

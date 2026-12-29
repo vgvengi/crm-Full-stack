@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import {
   Search,
   Filter,
@@ -13,21 +13,11 @@ import {
 import useClickOutSide from "@/hooks/useClickOutSide";
 import CreateNew from "./create-new/CreateNew";
 import NewAccounts from "./create-new/NewAccounts";
+import ContactsFooter from "./ContactsFooter";
 import EditCompanies from "./EditContacts";
 import ContactsTable from "./ContactsTable";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../../ui/tooltip";
-// import editCompanies from "./EditContacts";
-// import { FaS } from "react-icons/fa6";
-// import { data } from "react-router-dom";
-interface Contact {
-  id: number;
-  email: string;
-  first_name: string;
-  last_name: string;
-  phone?: string;
-  company?: string;
-  owner?: string;
-}
+import { useContactsQuery } from "./useContactsQuery";
 
 function Contacts() {
   // open setopen is for Create Account
@@ -42,7 +32,6 @@ function Contacts() {
   const [showNewAccount, setShowNewAccount] = useState(false);
 
   // state for contact in table
-  const [contacts, setContacts] = useState<Contact[]>([]);
 
   // state for checkbox selection
   const [selectedContacts, setSelectedContacts] = useState<number[]>([]);
@@ -56,7 +45,9 @@ function Contacts() {
   const [searchQuery, setSearchQuery] = useState("");
 
   // which contacts tab is active: "all" | "my" | "unassigned"
-  const [activeTab, setActiveTab] = useState<"all" | "my" | "unassigned">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "my" | "unassigned">(
+    "all",
+  );
   // Ref
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -65,18 +56,7 @@ function Contacts() {
     setOpen(false);
   });
 
-  useEffect(() => {
-    const fetchContacts = async () => {
-      try {
-        const response = await fetch("http://localhost:5000/api/contacts");
-        const data = await response.json();
-        setContacts(data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchContacts();
-  }, []);
+  const { data: contacts = [] } = useContactsQuery();
 
   const handleSelectAll = (checked: boolean) => {
     setSelectedAll(checked);
@@ -109,9 +89,9 @@ function Contacts() {
     setSelectedAll(false);
   };
   return (
-    <div className="border-2 shadow-2xl h-full w-full rounded-2xl">
-      <div className="h-full p-2 flex flex-col">
-        <div className="mx-auto  flex-1 bg-white ">
+    <div className="h-full min-h-0 w-full rounded-2xl border-2 shadow-2xl">
+      <div className="flex h-full min-h-0 flex-col p-2">
+        <div className="flex min-h-0 flex-1 flex-col bg-white">
           <div>
             {!isCollapase && (
               <>
@@ -277,12 +257,12 @@ function Contacts() {
           {hideEdit && (
             <div>
               <EditCompanies
-                count={selectedContacts.length}
+                selectedIds={selectedContacts}
                 onClose={handleCloseEdit}
               />
             </div>
           )}
-          <div className="overflow-auto rounded-xl border mt-4 max-h-[60vh]">
+          <div className="mt-4 min-h-0 flex-1 overflow-auto rounded-xl border">
             <ContactsTable
               selectedContacts={selectedContacts}
               onCheckboxChange={handleCheckboxChange}
@@ -293,7 +273,9 @@ function Contacts() {
             />
           </div>
         </div>
-   
+        <div className="shrink-0 border-t bg-white">
+          <ContactsFooter count={contacts.length} />
+        </div>
       </div>
     </div>
   );

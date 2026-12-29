@@ -3,6 +3,7 @@ import DealsHeader from "./Deals-header";
 import DealsFilter from "./DealsFilter";
 import StageOptions from "./stageOptions/StageOptions";
 import CreateDeals, { type NewDeal } from "./createDeals/CreateDeals";
+import { useRef } from "react";
 import {
   FiBriefcase,
   FiCopy,
@@ -12,8 +13,8 @@ import {
 } from "react-icons/fi";
 import { HiOutlineDotsCircleHorizontal } from "react-icons/hi";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../../ui/tooltip";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { apiFetch } from "@/lib/api";
+import useClickOutSide from "@/hooks/useClickOutSide";
 
 type Deal = NewDeal & { id: number };
 interface DealStage {
@@ -34,17 +35,16 @@ const stageColors: Record<string, string> = {
 };
 
 const Deals = () => {
+  const createRef = useRef<HTMLDivElement>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [deals, setDeals] = useState<Deal[]>([]);
-
   const [dealPipeLine, setDealPipeLine] = useState<DealStage[]>([]);
-
   // here stageOption true or false
   const [openStageOption, setOpenStageOption] = useState<string | null>(null);
   // to get the deal stages from backend
 
   useEffect(() => {
-    fetch(`${API_URL}/dealsStages/deals-stage`)
+    apiFetch(`/dealsStages/deals-stage`)
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Failed to load deal stages: ${response.status}`);
@@ -57,6 +57,10 @@ const Deals = () => {
       });
   }, []);
 
+  useClickOutSide(createRef, () => {
+    setOpenStageOption(null);
+  });
+
   return (
     <div
       className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border
@@ -67,12 +71,14 @@ const Deals = () => {
 
       <div className="min-h-0 flex-1 overflow-auto">
         <div className="px-6 pt-4 pb-2">
-          <div className="grid min-w-[1640px] grid-cols-6 gap-3">
+          <div
+            className="grid min-w-[1640px] grid-cols-6 gap-3"
+            ref={createRef}
+          >
             {dealPipeLine.map((value) => (
               <div
-                key={value.id}
-                // group is a className
-                className="flex group  relative h-9 min-w-0 items-center gap-2 rounded-2xl 
+                key={value.id} // here below  group is classname
+                className="flex group justify-between  relative h-9 min-w-0 items-center gap-2 rounded-2xl 
                 bg-[#f0f1f2] px-2 py-0 "
               >
                 <span

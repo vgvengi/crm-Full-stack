@@ -1,5 +1,3 @@
-import React from 'react'
-
 type AssignProps = {
   count: number;
   onClose: () => void;

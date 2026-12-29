@@ -1,15 +1,22 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { FaChevronDown } from "react-icons/fa";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { LuTicketSlash } from "react-icons/lu";
 import { FaCaretDown } from "react-icons/fa";
 import { Plus, Table2 } from "lucide-react";
 
+import useClickOutSide from "@/hooks/useClickOutSide";
+
 const ticketViews = ["All tickets", "My open tickets", "Unassigned tickets"];
 
 function TicketsHeader() {
   const [activeView, setActiveView] = useState(ticketViews[0]);
+  const [isAddTicketOpen, setIsAddTicketOpen] = useState(false);
+  const handleRef = useRef<HTMLDivElement>(null);
 
+  useClickOutSide(handleRef, () => {
+    setIsAddTicketOpen(false);
+  });
   return (
     <div className="flex flex-col px-7 pt-8">
       <div className="flex flex-row items-center justify-between">
@@ -24,10 +31,27 @@ function TicketsHeader() {
           <button className={`border rounded-2xl p-3 cursor-pointer`}>
             <LuTicketSlash size={15} />
           </button>
-          <button className="flex cursor-pointer items-center gap-1 rounded-2xl border bg-green-800 px-2 py-2">
-            <span className="text-white">Add Tickets</span>
-            <FaCaretDown color="white" />
-          </button>
+          <div ref={handleRef}>
+            <button
+              className="flex relative cursor-pointer items-center gap-1 rounded-2xl border bg-[#00494B] px-3 py-2 hover:bg-[#007C7D]"
+              onClick={() => setIsAddTicketOpen((prev) => !prev)}
+            >
+              <span className="text-white">Add Tickets</span>
+              <FaCaretDown color="white" />
+            </button>
+            {isAddTicketOpen && (
+              <>
+                <div className="absolute right-5 bottom-96 flex flex-col bg-white mb-2 border shadow-2xl rounded-xl">
+                  <button className="hover:bg-gray-300 px-7 py-3 mt-2">
+                    <span>Create New</span>
+                  </button>
+                  <button className="hover:bg-gray-300 px-7 py-3 mb-2">
+                    <span>Import </span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
       <nav

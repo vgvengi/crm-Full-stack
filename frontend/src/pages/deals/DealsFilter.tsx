@@ -10,8 +10,7 @@ import {
 } from "react-icons/fi";
 import { TbArrowsSort } from "react-icons/tb";
 import { HiOutlineViewColumns, HiOutlineTableCells } from "react-icons/hi2";
-import { Tooltip, TooltipContent } from "@/ui/tooltip";
-import { TooltipTrigger } from "@/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
 
 export default function DealsFilter() {
   const [activeTab, setActiveTab] = useState<"all" | "mine">("all");

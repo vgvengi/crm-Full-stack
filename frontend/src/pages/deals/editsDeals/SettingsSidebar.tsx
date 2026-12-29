@@ -42,7 +42,7 @@ export default function SettingsSidebar({ active }: { active: string }) {
   return (
     <aside className="w-56 shrink-0 border-r overflow-y-auto py-4 pr-2">
       <button
-        onClick={() => navigate("/deals")}
+        onClick={() => navigate("/dashboard/deals")}
         className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 px-3 mb-3 cursor-pointer"
       >
         <FiChevronLeft />
@@ -71,7 +71,9 @@ export default function SettingsSidebar({ active }: { active: string }) {
               return (
                 <li
                   key={item.label}
-                  onClick={() => item.path && navigate(`/deals/${item.path}`)}
+                  onClick={() =>
+                    item.path && navigate(`/dashboard/deals/${item.path}`)
+                  }
                   className={`px-3 py-2 flex items-center justify-between rounded-md cursor-pointer ${
                     isActive
                       ? "bg-gray-100 font-medium border-l-2 border-black"
@@ -97,7 +99,7 @@ export default function SettingsSidebar({ active }: { active: string }) {
       </p>
       <ul className="text-sm">
         <li
-          onClick={() => navigate("/deals/edit-properties")}
+          onClick={() => navigate("/dashboard/deals/edit-properties")}
           className={`px-3 py-2 rounded-md cursor-pointer ${
             active === "Properties"
               ? "bg-gray-100 font-medium border-l-2 border-black"

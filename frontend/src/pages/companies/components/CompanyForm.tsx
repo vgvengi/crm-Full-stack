@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import { IoClose } from "react-icons/io5";
+import { apiFetch } from "@/lib/api";
 
 type close = {
   onClose: () => void;
@@ -41,7 +42,7 @@ function CompanyForm({ onClose }: close) {
 
   const saveDataToBackEnd = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/companies", {
+      const response = await apiFetch(`/companies`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -61,7 +62,7 @@ function CompanyForm({ onClose }: close) {
       onClose();
     } catch (error) {
       console.error("Network or parsing error:", error);
-      alert("Failed to create contact");
+      alert("Failed to create company");
     }
   };
 
@@ -253,7 +254,7 @@ function CompanyForm({ onClose }: close) {
         </form>
       </div>
       {/* footer--------------------------------------------------------------------- */}
-      <footer className="flex flex-row gap-10">
+      <footer className="flex flex-row gap-10 ml-6">
         <div>
           <button
             className={`p-3 border rounded-xl ${
@@ -270,9 +271,11 @@ function CompanyForm({ onClose }: close) {
         <div>
           <button
             className={`p-3 border rounded-xl cursor-not-allowed
-           hover:bg-[#F0F0F0] ${validate ?
-             "cursor-pointer hover:bg-[#F0F0F0]" 
-             : "cursor-not-allowed opacity-50 bg-gray-200"} 
+           hover:bg-[#F0F0F0] ${
+             validate
+               ? "cursor-pointer hover:bg-[#F0F0F0]"
+               : "cursor-not-allowed opacity-50 bg-gray-200"
+           } 
             `}
           >
             Create and Add

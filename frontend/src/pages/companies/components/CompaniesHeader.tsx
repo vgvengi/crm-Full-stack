@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { HiOutlineDotsVertical } from "react-icons/hi";
 import { FaCaretDown } from "react-icons/fa";
 import CompanyForm from "./CompanyForm";
@@ -60,7 +60,7 @@ export default function CompaniesHeader() {
           {companyList && (
             <div
               className="border border-lightgray bg-white absolute top-11 left-10
-          h-fit w-40 rounded-[10px] shadow-2xl"
+          h-fit w-40 rounded-[10px] shadow-2xl z-20"
             >
               {addCompanyList.map((addList) => (
                 <div
@@ -81,7 +81,7 @@ export default function CompaniesHeader() {
           )}
           {showForm && (
             <div
-              className="fixed  max-w-none min-w-[300px]   
+              className="fixed  max-w-none min-w-75   
    inset-0 z-50 flex flex-col  bg-white w-150 ms-auto shadow-2xl"
             >
               <CompanyForm onClose={() => setShowForm(false)} />
