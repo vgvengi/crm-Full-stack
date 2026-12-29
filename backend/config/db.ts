@@ -14,56 +14,54 @@ const db = mysql.createPool({
       : undefined,
 });
 
-export async function saveChatConversation(userId:number , title:string){
+export async function saveChatConversation(userId: number, title: string) {
   const connection = await db.getConnection();
-  try{
+  try {
     const [result] = await connection.execute(
-       'INSERT INTO chat_conversations (user_id, title) VALUES (?, ?)',
-      [userId, title]
+      "INSERT INTO chat_conversations (user_id, title) VALUES (?, ?)",
+      [userId, title],
     );
     return (result as ResultSetHeader).insertId;
-  }finally{
+  } finally {
     connection.release();
   }
 }
 
 export async function saveChatMessage(
-  connectionId:number,
-  role:"user"|"assistant",
-  content:string
-){
+  connectionId: number,
+  role: "user" | "assistant",
+  content: string,
+) {
   const connection = await db.getConnection();
-  try{
+  try {
     await connection.execute(
       `INSERT INTO chat_messages_individual(conversation_id,role,content) VALUES(?,?,?)`,
-      [connectionId,role,content]
+      [connectionId, role, content],
     );
-
-  }finally{
+  } finally {
     connection.release();
   }
 }
 
 export async function getChatHistory(conversationId: number) {
-  const connection =await db.getConnection();
-  try{
+  const connection = await db.getConnection();
+  try {
     const [messages] = await connection.execute(
       `SELECT role,content,created_at FROM chat_messages_individual WHERE conversation_id =? ORDER BY created_at ASC`,
-      [conversationId]
+      [conversationId],
     );
-    return messages
-  }finally{
+    return messages;
+  } finally {
     connection.release();
   }
 }
-
 
 export async function getUserConversations(userId: number) {
   const connection = await db.getConnection();
   try {
     const [conversations] = await connection.execute(
-      'SELECT id, title, created_at, updated_at FROM chat_conversations WHERE user_id = ? ORDER BY updated_at DESC',
-      [userId]
+      "SELECT id, title, created_at, updated_at FROM chat_conversations WHERE user_id = ? ORDER BY updated_at DESC",
+      [userId],
     );
     return conversations;
   } finally {
